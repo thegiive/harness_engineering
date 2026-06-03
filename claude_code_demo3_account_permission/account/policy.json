@@ -1,0 +1,7 @@
+{
+  "_comment": "每個動作需要哪個 scope。由管理員 / IAM 設定，agent 帳號只能讀、不能改。",
+  "email.search": "email.search",
+  "email.read":   "email.read",
+  "email.send":   "email.send",
+  "vault.read":   "vault.read"
+}

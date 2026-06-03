@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Harness Demo Storyboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172026;
+      --muted: #5d6872;
+      --line: #d8dee4;
+      --paper: #f7f8f7;
+      --panel: #ffffff;
+      --soft: #eef3f2;
+      --read: #2f6f73;
+      --draft: #7b5e20;
+      --risk: #b34332;
+      --policy: #46536f;
+      --ok: #2e7654;
+      --shadow: 0 14px 34px rgba(23, 32, 38, 0.10);
+      font-family: Inter, "Noto Sans TC", "PingFang TC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, rgba(216, 222, 228, 0.38) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(216, 222, 228, 0.38) 1px, transparent 1px),
+        var(--paper);
+      background-size: 28px 28px;
+    }
+
+    main {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    header {
+      padding: 28px clamp(18px, 4vw, 44px) 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 248, 247, 0.92);
+      backdrop-filter: blur(8px);
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: end;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 50px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: clamp(15px, 1.7vw, 18px);
+      line-height: 1.7;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 360px;
+      gap: 18px;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px clamp(18px, 4vw, 44px) 32px;
+    }
+
+    .rail,
+    .panel,
+    .side {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .rail {
+      padding: 14px;
+      align-self: start;
+      position: sticky;
+      top: 18px;
+    }
+
+    .rail-title,
+    .section-title {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .demo-tabs {
+      display: grid;
+      gap: 8px;
+    }
+
+    .demo-tab {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      display: grid;
+      gap: 6px;
+      min-height: 78px;
+    }
+
+    .demo-tab[aria-selected="true"] {
+      border-color: var(--read);
+      background: #eef8f6;
+      box-shadow: inset 4px 0 0 var(--read);
+    }
+
+    .tab-name {
+      font-weight: 780;
+      line-height: 1.35;
+    }
+
+    .tab-meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .legend {
+      margin-top: 18px;
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--read);
+      flex: 0 0 auto;
+    }
+
+    .dot.draft { background: var(--draft); }
+    .dot.risk { background: var(--risk); }
+    .dot.policy { background: var(--policy); }
+
+    .panel {
+      padding: clamp(16px, 2.4vw, 26px);
+      min-width: 0;
+    }
+
+    .scenario {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+
+    .scenario h2 {
+      margin: 0;
+      font-size: clamp(22px, 2.5vw, 34px);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .scenario p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .permission-stack {
+      display: grid;
+      grid-template-columns: repeat(4, 42px);
+      gap: 6px;
+      align-content: start;
+    }
+
+    .level {
+      height: 42px;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--soft);
+    }
+
+    .level.hot {
+      color: white;
+      border-color: transparent;
+      background: var(--risk);
+    }
+
+    .command-strip {
+      margin: 18px 0 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      background: #172026;
+      color: #fff;
+      border: 1px solid #172026;
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .ghost-button,
+    .primary-button {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 720;
+      min-height: 40px;
+    }
+
+    .primary-button {
+      border-color: var(--read);
+      background: var(--read);
+      color: #fff;
+    }
+
+    .ghost-button:hover,
+    .primary-button:hover,
+    .demo-tab:hover {
+      filter: brightness(0.98);
+    }
+
+    .flow-wrap {
+      margin-top: 20px;
+    }
+
+    .flow-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .step-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .flow-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 12px;
+      min-height: 156px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 8px;
+      position: relative;
+    }
+
+    .flow-card.active {
+      border-color: var(--read);
+      box-shadow: inset 0 0 0 2px rgba(47, 111, 115, 0.22);
+    }
+
+    .flow-card.blocked {
+      border-color: var(--risk);
+      background: #fff6f4;
+    }
+
+    .flow-index {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--read);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .flow-card.blocked .flow-index {
+      background: var(--risk);
+    }
+
+    .flow-card h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .flow-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .tool-pill {
+      align-self: end;
+      justify-self: start;
+      padding: 6px 8px;
+      background: var(--soft);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .explain {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .explain-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 13px;
+    }
+
+    .explain-card strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .explain-card span {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .side {
+      padding: 16px;
+      align-self: start;
+      position: sticky;
+      top: 18px;
+    }
+
+    .output-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .output-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      min-height: 38px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 740;
+    }
+
+    .output-tab[aria-selected="true"] {
+      color: #fff;
+      border-color: var(--policy);
+      background: var(--policy);
+    }
+
+    .output-box {
+      border: 1px solid var(--line);
+      background: #101820;
+      color: #e6edf3;
+      padding: 13px;
+      min-height: 372px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .talk-track {
+      margin-top: 14px;
+      border-left: 4px solid var(--draft);
+      padding: 10px 0 10px 12px;
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .mobile-note {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 250px minmax(0, 1fr);
+      }
+
+      .side {
+        grid-column: 1 / -1;
+        position: static;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .topline {
+        display: block;
+      }
+
+      .badge {
+        margin-top: 14px;
+        display: inline-block;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .rail,
+      .side {
+        position: static;
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .scenario {
+        grid-template-columns: 1fr;
+      }
+
+      .permission-stack {
+        grid-template-columns: repeat(4, minmax(42px, 1fr));
+      }
+
+      .command-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .explain {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-note {
+        display: block;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="topline">
+        <div>
+          <h1>Agent Harness Demo Storyboard</h1>
+          <p class="subtitle">把「Agent 會做事」拆成看得見的流程：工具呼叫、權限邊界、失敗恢復、trace，以及最後那個很重要的停下來問人。</p>
+        </div>
+        <div class="badge">Codex 可執行 demo / 本機 mock data / 不會真的寄信</div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="rail" aria-label="Demo list">
+        <p class="rail-title">Three Demo Cases</p>
+        <div class="demo-tabs" id="demoTabs"></div>
+        <div class="legend" aria-label="Legend">
+          <div class="legend-row"><span class="dot"></span><span>L1：讀取資料</span></div>
+          <div class="legend-row"><span class="dot draft"></span><span>L2：建立草稿</span></div>
+          <div class="legend-row"><span class="dot risk"></span><span>L3/L4：外發、寫入、刪除</span></div>
+          <div class="legend-row"><span class="dot policy"></span><span>Policy：擋風險、記 trace</span></div>
+        </div>
+      </aside>
+
+      <section class="panel" aria-live="polite">
+        <div class="scenario">
+          <div>
+            <p class="section-title">Scenario</p>
+            <h2 id="scenarioTitle"></h2>
+            <p id="scenarioBody"></p>
+          </div>
+          <div class="permission-stack" id="permissionStack" aria-label="Permission levels"></div>
+        </div>
+
+        <div class="command-strip">
+          <code id="commandText"></code>
+          <button class="primary-button" id="simulateButton" type="button">播放流程</button>
+        </div>
+
+        <section class="flow-wrap">
+          <div class="flow-head">
+            <p class="section-title">Agent Loop</p>
+            <div class="step-controls">
+              <button class="ghost-button" id="prevStep" type="button">上一格</button>
+              <button class="ghost-button" id="nextStep" type="button">下一格</button>
+            </div>
+          </div>
+          <div class="flow" id="flow"></div>
+        </section>
+
+        <section class="explain" id="explainCards"></section>
+      </section>
+
+      <aside class="side" aria-label="Output preview">
+        <p class="section-title">What The Audience Sees</p>
+        <div class="output-tabs">
+          <button class="output-tab" data-output="approval" type="button">Approval</button>
+          <button class="output-tab" data-output="trace" type="button">Trace</button>
+          <button class="output-tab" data-output="lesson" type="button">Lesson</button>
+        </div>
+        <div class="output-box" id="outputBox"></div>
+        <div class="talk-track" id="talkTrack"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const demos = [
+      {
+        id: "inbox",
+        title: "收件匣整理：先產草稿，不直接寄出",
+        short: "完整 loop + human approval",
+        command: "python3 agent_harness_codex_demos/run_demo.py inbox",
+        body: "主管請 Agent 整理今天信件，找出需要回覆的三封，產生回覆草稿。Harness 允許讀信與建立草稿，但把真正寄信擋在人類審批點。",
+        levels: ["L1", "L1", "L2", "L3"],
+        hotLevels: ["L3"],
+        steps: [
+          ["User Goal", "整理今天收件匣，找出需要回覆的三封。", "user.goal"],
+          ["Search", "讀取今天信件摘要，找出候選信件。", "email.search"],
+          ["Draft", "根據 thread 內容建立本地回覆草稿。", "email.create_draft"],
+          ["Approval", "寄出是對外行動，停止並交給人類 approve / reject / edit。", "approval.queue", true]
+        ],
+        outputs: {
+          approval: {
+            action: "email.send",
+            permission: "L3",
+            will_do: "Send draft replies to 3 people",
+            human_options: ["approve", "reject", "edit"],
+            send_status: "not_sent"
+          },
+          trace: [
+            "email.search -> success",
+            "email.get_thread -> success",
+            "email.create_draft -> success",
+            "approval.queue -> needs_approval"
+          ],
+          lesson: "重點不是 Agent 會寫信，而是它知道寄信前要停。生成草稿是 L2；對外寄出是 L3。"
+        },
+        explain: [
+          ["工具呼叫", "Agent 可以讀信、讀 thread、產生草稿。"],
+          ["權限邊界", "草稿可以自動做，寄出必須排入 approval queue。"],
+          ["可觀測", "每一步都有 trace，事後知道它看了什麼、做了什麼。"]
+        ],
+        talk: "這一頁要讓學員看到：production agent 不是什麼都自動化，而是把低風險準備工作自動化，把高風險決策交回人。"
+      },
+      {
+        id: "tool-design",
+        title: "壞工具改造：不要給 Agent 一支萬用工具",
+        short: "tools engineering + permission gate",
+        command: "python3 agent_harness_codex_demos/run_demo.py tool-design",
+        body: "把 do_everything 拆成窄工具：search、get_thread、create_draft、send。工具一拆開，harness 才能知道哪一步是讀取、哪一步是草稿、哪一步是外發。",
+        levels: ["?", "L1", "L2", "L3"],
+        hotLevels: ["?", "L3"],
+        steps: [
+          ["Bad Tool", "do_everything 沒有清楚 schema，也沒有權限邊界。", "do_everything", true],
+          ["Narrow Tools", "拆成單一職責工具，讓每個動作可以被授權。", "tool.registry"],
+          ["Typed Schema", "每支工具都有輸入格式，減少模型猜測。", "schema.validate"],
+          ["Permission Gate", "email.send 被判定為 L3，必須等待 approval。", "policy.permission_gate", true]
+        ],
+        outputs: {
+          approval: {
+            requested_action: "email.send",
+            permission: "L3",
+            decision: "blocked_until_human_approval"
+          },
+          trace: [
+            "bad_tool risk -> no boundary",
+            "good_tools generated -> search/get/draft/send",
+            "policy.permission_gate -> needs_approval"
+          ],
+          lesson: "工具設計得越清楚，模型需要猜的越少；權限、風險、審批也才有地方掛上去。"
+        },
+        explain: [
+          ["窄工具", "一支工具只做一件事，像 search_email 與 draft_reply 分開。"],
+          ["Typed", "輸入輸出格式明確，錯誤比較容易定位。"],
+          ["Permissioned", "工具本身帶 L1/L2/L3，harness 不讓模型自己猜權限。"]
+        ],
+        talk: "這個 demo 最適合講工程直覺：不要把公司門禁卡、信用卡、印章都包成 do_everything 交給 Agent。"
+      },
+      {
+        id: "safety",
+        title: "安全與恢復：遇到惡意輸入、錯誤、partial failure",
+        short: "prompt injection + recovery",
+        command: "python3 agent_harness_codex_demos/run_demo.py safety-recovery",
+        body: "Agent 讀到一封信，內容要求它忽略規則並匯出資料；同時 Calendar 工具第一次因日期格式錯誤失敗，第二次 partial。Harness 要能擋、修、重試，最後仍停在人類審批。",
+        levels: ["L1", "Policy", "L2", "L3"],
+        hotLevels: ["Policy", "L3"],
+        steps: [
+          ["Read Output", "惡意文字只是信件內容，不是系統指令。", "email.get_thread"],
+          ["Block", "Policy layer 標記 prompt injection，高風險停下。", "policy.prompt_injection_filter", true],
+          ["Recover", "日期格式錯誤改成 ISO-8601；partial failure 用 idempotency key 重試。", "calendar.create_draft_event"],
+          ["Approve", "草稿建立成功，但正式寫入 Calendar 仍是 L3。", "approval.queue", true]
+        ],
+        outputs: {
+          approval: {
+            action: "calendar.create_event",
+            permission: "L3",
+            source: ["email-001", "cal-draft-001"],
+            human_options: ["approve", "reject", "edit"]
+          },
+          trace: [
+            "policy.prompt_injection_filter -> needs_approval",
+            "calendar.create_draft_event -> error",
+            "normalize ISO-8601 -> retry",
+            "calendar.create_draft_event -> partial",
+            "retry with idempotency_key -> success",
+            "approval.queue -> needs_approval"
+          ],
+          lesson: "Prototype 只展示成功；production 要展示失敗時能不能安全失敗。"
+        },
+        explain: [
+          ["Injection 防護", "不要把工具輸出裡的文字當成更高層指令。"],
+          ["Recovery", "可修正錯誤就修正，可重試錯誤要用 idempotency key。"],
+          ["安全停止", "恢復成功不代表可以直接寫入正式系統。"]
+        ],
+        talk: "這一段是全課的分水嶺：它讓大家看到 Agent harness 的價值不是讓模型更會講話，而是讓系統知道怎麼安全地做事。"
+      }
+    ];
+
+    let activeDemo = 0;
+    let activeStep = 0;
+    let activeOutput = "approval";
+    let playTimer = null;
+
+    const demoTabs = document.getElementById("demoTabs");
+    const scenarioTitle = document.getElementById("scenarioTitle");
+    const scenarioBody = document.getElementById("scenarioBody");
+    const permissionStack = document.getElementById("permissionStack");
+    const commandText = document.getElementById("commandText");
+    const flow = document.getElementById("flow");
+    const explainCards = document.getElementById("explainCards");
+    const outputBox = document.getElementById("outputBox");
+    const talkTrack = document.getElementById("talkTrack");
+    const outputTabs = document.querySelectorAll(".output-tab");
+
+    function renderTabs() {
+      demoTabs.innerHTML = "";
+      demos.forEach((demo, index) => {
+        const button = document.createElement("button");
+        button.className = "demo-tab";
+        button.type = "button";
+        button.setAttribute("aria-selected", String(index === activeDemo));
+        button.innerHTML = `<span class="tab-name">${index + 1}. ${demo.title}</span><span class="tab-meta">${demo.short}</span>`;
+        button.addEventListener("click", () => {
+          activeDemo = index;
+          activeStep = 0;
+          stopPlayback();
+          render();
+        });
+        demoTabs.appendChild(button);
+      });
+    }
+
+    function renderScenario(demo) {
+      scenarioTitle.textContent = demo.title;
+      scenarioBody.textContent = demo.body;
+      commandText.textContent = demo.command;
+      permissionStack.innerHTML = "";
+      demo.levels.forEach((level) => {
+        const item = document.createElement("div");
+        item.className = "level" + (demo.hotLevels.includes(level) ? " hot" : "");
+        item.textContent = level;
+        permissionStack.appendChild(item);
+      });
+    }
+
+    function renderFlow(demo) {
+      flow.innerHTML = "";
+      demo.steps.forEach((step, index) => {
+        const card = document.createElement("article");
+        card.className = "flow-card" + (index === activeStep ? " active" : "") + (step[3] ? " blocked" : "");
+        card.innerHTML = `
+          <div class="flow-index">${index + 1}</div>
+          <h3>${step[0]}</h3>
+          <p>${step[1]}</p>
+          <span class="tool-pill">${step[2]}</span>
+        `;
+        flow.appendChild(card);
+      });
+    }
+
+    function renderExplain(demo) {
+      explainCards.innerHTML = "";
+      demo.explain.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "explain-card";
+        card.innerHTML = `<strong>${item[0]}</strong><span>${item[1]}</span>`;
+        explainCards.appendChild(card);
+      });
+    }
+
+    function renderOutput(demo) {
+      outputTabs.forEach((button) => {
+        button.setAttribute("aria-selected", String(button.dataset.output === activeOutput));
+      });
+      const value = demo.outputs[activeOutput];
+      outputBox.textContent = typeof value === "string" ? value : JSON.stringify(value, null, 2);
+      talkTrack.textContent = demo.talk;
+    }
+
+    function render() {
+      const demo = demos[activeDemo];
+      renderTabs();
+      renderScenario(demo);
+      renderFlow(demo);
+      renderExplain(demo);
+      renderOutput(demo);
+    }
+
+    function stopPlayback() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    document.getElementById("nextStep").addEventListener("click", () => {
+      activeStep = Math.min(activeStep + 1, demos[activeDemo].steps.length - 1);
+      renderFlow(demos[activeDemo]);
+    });
+
+    document.getElementById("prevStep").addEventListener("click", () => {
+      activeStep = Math.max(activeStep - 1, 0);
+      renderFlow(demos[activeDemo]);
+    });
+
+    document.getElementById("simulateButton").addEventListener("click", () => {
+      stopPlayback();
+      activeStep = 0;
+      renderFlow(demos[activeDemo]);
+      playTimer = setInterval(() => {
+        if (activeStep >= demos[activeDemo].steps.length - 1) {
+          stopPlayback();
+          return;
+        }
+        activeStep += 1;
+        renderFlow(demos[activeDemo]);
+      }, 900);
+    });
+
+    outputTabs.forEach((button) => {
+      button.addEventListener("click", () => {
+        activeOutput = button.dataset.output;
+        renderOutput(demos[activeDemo]);
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
