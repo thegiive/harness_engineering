@@ -22,7 +22,8 @@ The four demos are intentionally separate folders so they can be taught one at a
 Use Python 3. No third-party packages are required.
 
 ```bash
-cd /Users/wisely.chen/Desktop/other_consultant/CHT_COURSE/agent_harness_codex_demos
+git clone git@github.com:thegiive/harness_engineering.git
+cd harness_engineering
 ```
 
 Smoke-test the scripts:
